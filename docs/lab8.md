@@ -25,3 +25,7 @@ docker compose up --build
 Яагаад: `requirements.txt` өөрчлөгдөөгүй тул dependency layer кэшээс ирнэ. Код нь хамгийн сүүлд хуулагддаг.
 
 Өгөгдлийн сан ашиглаагүй тул compose-д зөвхөн `app` сервис бий. Лаб 13-т Prometheus/Grafana нэмнэ.
+
+## Screenshot
+
+![Ажиллаж буй апп: /jobs?q=developer](lab8/app-running.png)

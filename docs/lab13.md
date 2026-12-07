@@ -38,3 +38,9 @@ Dashboard 5 секунд тутам шинэчлэгдэх тул график �
 ## Тайлбар
 
 Endpoint label-д бодит URL биш route-ийн загварыг (`/jobs`) ашигласан. Санамсаргүй URL-аар скан хийхэд label-ийн тоо хязгааргүй өсөхөөс (cardinality explosion) сэргийлэхийн тулд олдоогүй зам бүгд `unmatched` гэсэн нэг label-д ордог.
+
+## Screenshot
+
+![Prometheus target myapp UP](lab13/prometheus-targets.png)
+
+![Grafana dashboard ачааллын үед](lab13/grafana-dashboard.png)
