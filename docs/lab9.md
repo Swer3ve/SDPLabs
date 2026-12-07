@@ -29,3 +29,9 @@ kubectl get pods                 # шинэ Pod (AGE цөөн секунд) га
 Deployment нь `replicas: 3` төлөвийг барьдаг тул устгагдсан Pod-ийн оронд ReplicaSet шинэ Pod үүсгэнэ.
 
 `ErrImageNeverPull` гарвал `minikube image load myapp:1.0`-г ажиллуулаагүй байна.
+
+## Screenshot
+
+![3 Pod Running](lab9/pods-running.png)
+
+![Pod устгасны дараа шинэ Pod (ktc59) автоматаар үүссэн](lab9/self-healing.png)

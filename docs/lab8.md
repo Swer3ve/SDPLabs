@@ -29,3 +29,5 @@ docker compose up --build
 ## Screenshot
 
 ![Ажиллаж буй апп: /jobs?q=developer](lab8/app-running.png)
+
+![Layer caching: pip алхам CACHED, зөвхөн COPY . . дахин ажилласан](lab8/layer-caching.png)
