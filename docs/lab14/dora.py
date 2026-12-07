@@ -1,0 +1,73 @@
+"""Build the DORA table from main's git history.
+
+Usage (repo root): python docs/lab14/dora.py  -> docs/lab14/DORA.xlsx
+Deploy = a commit landing on main (first-parent). Lead time = first commit of the
+merged branch -> merge; direct pushes count as 0 (push time is not recorded in git).
+"""
+import subprocess
+from datetime import datetime, timezone
+
+from openpyxl import Workbook
+from openpyxl.worksheet.formula import ArrayFormula
+
+FAILED = {"e32de1c": "2aea054"}  # deploy that broke CI on main -> deploy that restored it
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
+
+def when(ref):
+    return datetime.fromisoformat(git("log", "-1", "--format=%cI", ref).strip()).astimezone(timezone.utc)
+
+
+rows = []
+for line in reversed(git("log", "--first-parent", "main", "--format=%h|%P|%s").splitlines()):
+    sha, parents, subject = line.split("|", 2)
+    deployed = when(sha)
+    parents = parents.split()
+    if len(parents) == 2:
+        first = git("rev-list", "--reverse", f"{parents[0]}..{parents[1]}").split()[0]
+        committed = min(when(first), deployed)
+    else:
+        committed = deployed
+    restored = when(FAILED[sha]) if sha in FAILED else None
+    rows.append([sha, subject, committed.replace(tzinfo=None), deployed.replace(tzinfo=None),
+                 "fail" if restored else "ok", restored.replace(tzinfo=None) if restored else None])
+
+wb = Workbook()
+ws = wb.active
+ws.title = "Deploys"
+ws.append(["Commit", "Subject", "First commit (UTC)", "Deployed to main (UTC)", "Result",
+           "Restored (UTC)", "Lead time (h)", "Restore time (min)"])
+for i, r in enumerate(rows, start=2):
+    ws.append(r + [f"=ROUND((D{i}-C{i})*24,2)", f'=IF(E{i}="fail",ROUND((F{i}-D{i})*1440,1),"")'])
+n = len(rows) + 1
+for col in "CDF":
+    for c in ws[col][1:]:
+        c.number_format = "yyyy-mm-dd hh:mm"
+for col, w in zip("ABCDEFGH", [10, 48, 18, 18, 8, 18, 12, 16]):
+    ws.column_dimensions[col].width = w
+
+m = wb.create_sheet("DORA")
+m.append(["Metric", "Value", "Unit"])
+m.append(["Deploys", f"=COUNTA(Deploys!A2:A{n})", "count"])
+m.append(["Period", f"=ROUND(MAX(Deploys!D2:D{n})-MIN(Deploys!D2:D{n}),1)", "days"])
+m.append(["Deployment frequency", "=ROUND(B2/(B3/7),2)", "deploys/week"])
+m.append(["Lead time (mean, all deploys)", f"=ROUND(AVERAGE(Deploys!G2:G{n}),2)", "hours"])
+m.append(["Lead time (median, merges only)", None, "hours"])
+m.append(["Change failure rate", f'=ROUND(COUNTIF(Deploys!E2:E{n},"fail")/B2*100,1)', "%"])
+m.append(["Time to restore (mean)", f"=AVERAGE(Deploys!H2:H{n})", "minutes"])
+# Array formula: median over merged deploys only (direct pushes have lead time 0).
+m["B6"] = ArrayFormula("B6", f"=MEDIAN(IF(Deploys!G2:G{n}>0,Deploys!G2:G{n}))")
+m.column_dimensions["A"].width = 32
+wb.save("docs/lab14/DORA.xlsx")
+
+# Self-check: print the same numbers computed in Python.
+lead = [(r[3] - r[2]).total_seconds() / 3600 for r in rows]
+merges = sorted(x for x in lead if x > 0)
+days = (max(r[3] for r in rows) - min(r[3] for r in rows)).total_seconds() / 86400
+fails = [r for r in rows if r[4] == "fail"]
+print(f"deploys={len(rows)} period={days:.1f}d freq={len(rows) / (days / 7):.2f}/wk")
+print(f"lead mean={sum(lead) / len(lead):.2f}h median(merges)={merges[len(merges) // 2]:.2f}h merges={[round(x, 2) for x in merges]}")
+print(f"CFR={len(fails) / len(rows) * 100:.1f}% restore={[(r[5] - r[3]).total_seconds() / 60 for r in fails]} min")
