@@ -1,3 +1,5 @@
+"""Unit tests for the job search app (Lab 10)."""
+
 from unittest.mock import patch
 
 from app import app

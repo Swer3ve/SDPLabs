@@ -1,0 +1,43 @@
+************* Module app
+app.py:1:0: C0114: Missing module docstring (missing-module-docstring)
+app.py:15:0: C0116: Missing function or method docstring (missing-function-docstring)
+app.py:20:0: C0116: Missing function or method docstring (missing-function-docstring)
+************* Module job_search
+job_search.py:12:0: C0304: Final newline missing (missing-final-newline)
+job_search.py:1:0: C0114: Missing module docstring (missing-module-docstring)
+job_search.py:1:0: C0116: Missing function or method docstring (missing-function-docstring)
+************* Module test_app
+test_app.py:1:0: C0114: Missing module docstring (missing-module-docstring)
+test_app.py:14:0: C0116: Missing function or method docstring (missing-function-docstring)
+test_app.py:23:0: C0116: Missing function or method docstring (missing-function-docstring)
+test_app.py:29:0: C0116: Missing function or method docstring (missing-function-docstring)
+test_app.py:33:0: C0116: Missing function or method docstring (missing-function-docstring)
+test_app.py:38:0: C0116: Missing function or method docstring (missing-function-docstring)
+
+-----------------------------------
+Your code has been rated at 6.84/10
+
+************* Module job_search
+job_search.py:12:0: C0304: Final newline missing (missing-final-newline)
+job_search.py:1:0: C0114: Missing module docstring (missing-module-docstring)
+job_search.py:1:0: C0116: Missing function or method docstring (missing-function-docstring)
+************* Module test_job_search
+test_job_search.py:26:0: C0304: Final newline missing (missing-final-newline)
+test_job_search.py:1:0: C0114: Missing module docstring (missing-module-docstring)
+test_job_search.py:11:0: C0116: Missing function or method docstring (missing-function-docstring)
+test_job_search.py:16:0: C0116: Missing function or method docstring (missing-function-docstring)
+test_job_search.py:21:0: C0116: Missing function or method docstring (missing-function-docstring)
+test_job_search.py:25:0: C0116: Missing function or method docstring (missing-function-docstring)
+
+-----------------------------------
+Your code has been rated at 4.71/10
+
+************* Module job_search
+job_search.py:20:0: C0304: Final newline missing (missing-final-newline)
+job_search.py:1:0: C0114: Missing module docstring (missing-module-docstring)
+job_search.py:1:0: C0116: Missing function or method docstring (missing-function-docstring)
+job_search.py:1:16: W0621: Redefining name 'jobs' from outer scope (line 13) (redefined-outer-name)
+
+------------------------------------------------------------------
+Your code has been rated at 6.36/10 (previous run: 0.00/10, +6.36)
+

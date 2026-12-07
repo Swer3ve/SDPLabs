@@ -1,0 +1,3 @@
+[MAIN]
+# Test names already say what they check; docstrings there are noise.
+no-docstring-rgx=^(_|test_)

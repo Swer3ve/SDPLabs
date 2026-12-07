@@ -8,6 +8,7 @@ workflow:
     - if: '$CI_PIPELINE_SOURCE == "push"'
 
 stages:
+  - lint
   - test
 
 python_tests:
@@ -30,3 +31,14 @@ app_tests:
   script:
     - cd app
     - python -m pytest -v
+
+
+pylint:
+  stage: lint
+
+  before_script:
+    - python -m pip install -r app/requirements.txt pytest pylint
+
+  script:
+    - cd app && pylint --rcfile=../.pylintrc *.py
+    - cd ../lab7 && pylint --rcfile=../.pylintrc *.py
