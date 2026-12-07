@@ -1,0 +1,6 @@
+services:
+  app:
+    build: ./app
+    image: myapp:1.0
+    ports:
+      - "3000:3000"
