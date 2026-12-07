@@ -20,3 +20,13 @@ python_tests:
   script:
     - cd lab7
     - python -m pytest -v
+
+app_tests:
+  stage: test
+
+  before_script:
+    - python -m pip install -r app/requirements.txt pytest
+
+  script:
+    - cd app
+    - python -m pytest -v
