@@ -1,6 +1,9 @@
 """Flask API that exposes job search over HTTP."""
 
-from flask import Flask, jsonify, request
+import time
+
+from flask import Flask, Response, g, jsonify, request
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 from job_search import search_jobs
 
@@ -11,6 +14,33 @@ JOBS = [
 ]
 
 app = Flask(__name__)
+
+REQUESTS = Counter("app_requests_total", "HTTP requests", ["method", "endpoint", "status"])
+LATENCY = Histogram("app_request_duration_seconds", "HTTP request latency", ["endpoint"])
+
+
+def _endpoint():
+    # Route pattern, not raw path, so 404 scans cannot blow up label cardinality.
+    return request.url_rule.rule if request.url_rule else "unmatched"
+
+
+@app.before_request
+def _start_timer():
+    g.start = time.perf_counter()
+
+
+@app.after_request
+def _record_metrics(response):
+    if request.path != "/metrics":
+        LATENCY.labels(_endpoint()).observe(time.perf_counter() - g.start)
+        REQUESTS.labels(request.method, _endpoint(), response.status_code).inc()
+    return response
+
+
+@app.get("/metrics")
+def metrics():
+    """Prometheus scrape endpoint."""
+    return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
 
 
 @app.get("/")

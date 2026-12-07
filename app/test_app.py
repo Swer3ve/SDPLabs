@@ -46,3 +46,11 @@ def test_jobs_endpoint_passes_query_to_search():
     assert response.get_json() == fake
     mock_search.assert_called_once()
     assert mock_search.call_args.args[1] == "dev"
+
+
+def test_metrics_endpoint_counts_requests():
+    client = app.test_client()
+    client.get("/jobs?q=python")
+    body = client.get("/metrics").get_data(as_text=True)
+    assert 'app_requests_total{endpoint="/jobs",method="GET",status="200"}' in body
+    assert "app_request_duration_seconds_bucket" in body
