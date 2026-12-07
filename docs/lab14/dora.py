@@ -1,9 +1,12 @@
 """Build the DORA table from main's git history.
 
 Usage (repo root): python docs/lab14/dora.py  -> docs/lab14/DORA.xlsx
-Deploy = a commit landing on main (first-parent). Lead time = first commit of the
+Deploy = a commit landing on main (first-parent). Lead time = earliest commit of the
 merged branch -> merge; direct pushes count as 0 (push time is not recorded in git).
+A local "Merge branch 'main' of <remote>" sync merge is not a deploy: the MR merges it
+pulled in from GitLab's main are counted instead.
 """
+import statistics
 import subprocess
 from datetime import datetime, timezone
 
@@ -21,19 +24,32 @@ def when(ref):
     return datetime.fromisoformat(git("log", "-1", "--format=%cI", ref).strip()).astimezone(timezone.utc)
 
 
+def first_parent(rev_range):
+    return git("log", "--first-parent", "--reverse", "--format=%h|%P|%s", rev_range).splitlines()
+
+
+deploys = []
+for line in first_parent("main"):
+    sha, parents, subject = line.split("|", 2)
+    if subject.startswith("Merge branch 'main' of"):
+        p1, p2 = parents.split()
+        deploys += first_parent(f"{git('merge-base', p1, p2).strip()}..{p2}")
+    else:
+        deploys.append(line)
+
 rows = []
-for line in reversed(git("log", "--first-parent", "main", "--format=%h|%P|%s").splitlines()):
+for line in deploys:
     sha, parents, subject = line.split("|", 2)
     deployed = when(sha)
     parents = parents.split()
+    committed = deployed
     if len(parents) == 2:
-        first = git("rev-list", "--reverse", f"{parents[0]}..{parents[1]}").split()[0]
-        committed = min(when(first), deployed)
-    else:
-        committed = deployed
+        branch = git("rev-list", f"{parents[0]}..{parents[1]}").split()
+        committed = min([deployed] + [when(c) for c in branch])
     restored = when(FAILED[sha]) if sha in FAILED else None
     rows.append([sha, subject, committed.replace(tzinfo=None), deployed.replace(tzinfo=None),
                  "fail" if restored else "ok", restored.replace(tzinfo=None) if restored else None])
+rows.sort(key=lambda r: r[3])
 
 wb = Workbook()
 ws = wb.active
@@ -69,5 +85,5 @@ merges = sorted(x for x in lead if x > 0)
 days = (max(r[3] for r in rows) - min(r[3] for r in rows)).total_seconds() / 86400
 fails = [r for r in rows if r[4] == "fail"]
 print(f"deploys={len(rows)} period={days:.1f}d freq={len(rows) / (days / 7):.2f}/wk")
-print(f"lead mean={sum(lead) / len(lead):.2f}h median(merges)={merges[len(merges) // 2]:.2f}h merges={[round(x, 2) for x in merges]}")
+print(f"lead mean={sum(lead) / len(lead):.2f}h median(merges)={statistics.median(merges):.2f}h merges={[round(x, 2) for x in merges]}")
 print(f"CFR={len(fails) / len(rows) * 100:.1f}% restore={[(r[5] - r[3]).total_seconds() / 60 for r in fails]} min")
