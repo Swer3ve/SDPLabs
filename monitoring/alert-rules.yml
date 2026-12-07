@@ -1,0 +1,10 @@
+groups:
+  - name: myapp
+    rules:
+      - alert: HighRequestRate
+        expr: sum(rate(app_requests_total[1m])) > 5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "myapp is receiving more than 5 requests/second"

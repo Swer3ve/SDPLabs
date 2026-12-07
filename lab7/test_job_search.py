@@ -1,3 +1,5 @@
+"""Unit tests for search_jobs (Lab 7)."""
+
 from job_search import search_jobs
 
 
