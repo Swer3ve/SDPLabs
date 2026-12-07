@@ -25,7 +25,7 @@ def when(ref):
 
 
 def first_parent(rev_range):
-    return git("log", "--first-parent", "--reverse", "--format=%h|%P|%s", rev_range).splitlines()
+    return git("log", "--first-parent", "--reverse", "--format=%H|%P|%s", rev_range).splitlines()
 
 
 deploys = []
@@ -46,8 +46,9 @@ for line in deploys:
     if len(parents) == 2:
         branch = git("rev-list", f"{parents[0]}..{parents[1]}").split()
         committed = min([deployed] + [when(c) for c in branch])
-    restored = when(FAILED[sha]) if sha in FAILED else None
-    rows.append([sha, subject, committed.replace(tzinfo=None), deployed.replace(tzinfo=None),
+    failed = next((k for k in FAILED if sha.startswith(k)), None)
+    restored = when(FAILED[failed]) if failed else None
+    rows.append([sha[:7], subject, committed.replace(tzinfo=None), deployed.replace(tzinfo=None),
                  "fail" if restored else "ok", restored.replace(tzinfo=None) if restored else None])
 rows.sort(key=lambda r: r[3])
 
@@ -84,6 +85,7 @@ lead = [(r[3] - r[2]).total_seconds() / 3600 for r in rows]
 merges = sorted(x for x in lead if x > 0)
 days = (max(r[3] for r in rows) - min(r[3] for r in rows)).total_seconds() / 86400
 fails = [r for r in rows if r[4] == "fail"]
+assert len(fails) == len(FAILED), "a FAILED hash matched no deploy"
 print(f"deploys={len(rows)} period={days:.1f}d freq={len(rows) / (days / 7):.2f}/wk")
 print(f"lead mean={sum(lead) / len(lead):.2f}h median(merges)={statistics.median(merges):.3f}h merges={[round(x, 2) for x in merges]}")
 print(f"CFR={len(fails) / len(rows) * 100:.2f}% restore={[(r[5] - r[3]).total_seconds() / 60 for r in fails]} min")
