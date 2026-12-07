@@ -85,5 +85,5 @@ merges = sorted(x for x in lead if x > 0)
 days = (max(r[3] for r in rows) - min(r[3] for r in rows)).total_seconds() / 86400
 fails = [r for r in rows if r[4] == "fail"]
 print(f"deploys={len(rows)} period={days:.1f}d freq={len(rows) / (days / 7):.2f}/wk")
-print(f"lead mean={sum(lead) / len(lead):.2f}h median(merges)={statistics.median(merges):.2f}h merges={[round(x, 2) for x in merges]}")
-print(f"CFR={len(fails) / len(rows) * 100:.1f}% restore={[(r[5] - r[3]).total_seconds() / 60 for r in fails]} min")
+print(f"lead mean={sum(lead) / len(lead):.2f}h median(merges)={statistics.median(merges):.3f}h merges={[round(x, 2) for x in merges]}")
+print(f"CFR={len(fails) / len(rows) * 100:.2f}% restore={[(r[5] - r[3]).total_seconds() / 60 for r in fails]} min")
