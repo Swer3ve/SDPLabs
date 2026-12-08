@@ -5,7 +5,7 @@
 | Файл | Үүрэг |
 | --- | --- |
 | `app/app.py` | `/metrics` endpoint. `app_requests_total` (Counter: method, endpoint, status) болон `app_request_duration_seconds` (Histogram) гэсэн 2 metric |
-| `docker-compose.yml` | app (3000), Prometheus (9090), Grafana (3001) |
+| `docker-compose.yml` | app (3000), Prometheus (9090), Grafana (3002) |
 | `monitoring/prometheus.yml` | `app:3000`-ийг 5 секунд тутам scrape хийнэ |
 | `monitoring/alert-rules.yml` | `HighRequestRate`: 1 минутын дунджаар секундэд 5-аас олон хүсэлт ирж, 30 секунд үргэлжилбэл alert өгнө |
 | `monitoring/grafana/...` | Datasource болон dashboard автоматаар нэмэгдэнэ (provisioning) |
@@ -25,7 +25,7 @@ docker compose up --build -d
 
 - http://localhost:3000/metrics : түүхий metric
 - http://localhost:9090 → Status → Targets: `myapp` нь **UP** байна. Alerts цэсэнд `HighRequestRate` харагдана.
-- http://localhost:3001 (admin / admin) → Dashboards → **myapp**
+- http://localhost:3002 (admin / admin) → Dashboards → **myapp**
 
 ## Хиймэл ачаалал
 

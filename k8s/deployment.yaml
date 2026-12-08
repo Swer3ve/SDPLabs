@@ -19,3 +19,6 @@ spec:
           imagePullPolicy: Never
           ports:
             - containerPort: 3000
+          env:
+            - name: MONGO_URI
+              value: mongodb://mongo:27017/cv_ai

@@ -1,12 +1,13 @@
-FROM python:3.12-slim
+FROM node:22-slim
 
 WORKDIR /app
 
-# Dependencies first: this layer stays cached until requirements.txt changes.
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Dependencies first: this layer stays cached until package*.json changes.
+COPY package*.json ./
+RUN npm ci --omit=dev
 
 COPY . .
+RUN mkdir -p uploads
 
 EXPOSE 3000
-CMD ["python", "app.py"]
+CMD ["node", "app.js"]

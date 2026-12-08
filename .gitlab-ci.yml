@@ -24,21 +24,19 @@ python_tests:
 
 app_tests:
   stage: test
-
-  before_script:
-    - python -m pip install -r app/requirements.txt pytest
+  image: node:22-slim
 
   script:
     - cd app
-    - python -m pytest -v
+    - npm ci
+    - npm test
 
 
 pylint:
   stage: lint
 
   before_script:
-    - python -m pip install -r app/requirements.txt pytest pylint
+    - python -m pip install -r lab7/requirements.txt pytest pylint
 
   script:
-    - cd app && pylint --rcfile=../.pylintrc *.py
-    - cd ../lab7 && pylint --rcfile=../.pylintrc *.py
+    - cd lab7 && pylint --rcfile=../.pylintrc *.py

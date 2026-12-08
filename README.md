@@ -34,6 +34,8 @@
 ### Хурдан эхлүүлэх
 
 ```bash
-docker compose up --build -d        # app :3000, Prometheus :9090, Grafana :3001
-cd app && python -m pytest -v       # тестүүд
+docker compose up --build -d        # app :3000, Prometheus :9090, Grafana :3002
+docker compose exec app npm run seed   # ажлын байруудыг Mongo руу оруулах
+cd app && npm ci && npm test          # тестүүд
+cd cv-matcher-ui && npm ci && npm start   # UI :3001
 ```
