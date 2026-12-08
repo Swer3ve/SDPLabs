@@ -4,12 +4,12 @@
 
 | Файл | Үүрэг |
 | --- | --- |
-| `app/app.py` | `/metrics` endpoint. `app_requests_total` (Counter: method, endpoint, status) болон `app_request_duration_seconds` (Histogram) гэсэн 2 metric |
-| `docker-compose.yml` | app (3000), Prometheus (9090), Grafana (3002) |
+| `app/app.js` | `/metrics` endpoint (`prom-client`). `app_requests_total` (Counter: method, endpoint, status) болон `app_request_duration_seconds` (Histogram) гэсэн 2 metric |
+| `docker-compose.yml` | app (3000), mongo, Prometheus (9090), Grafana (3002) |
 | `monitoring/prometheus.yml` | `app:3000`-ийг 5 секунд тутам scrape хийнэ |
 | `monitoring/alert-rules.yml` | `HighRequestRate`: 1 минутын дунджаар секундэд 5-аас олон хүсэлт ирж, 30 секунд үргэлжилбэл alert өгнө |
 | `monitoring/grafana/...` | Datasource болон dashboard автоматаар нэмэгдэнэ (provisioning) |
-| `monitoring/load.sh` | Хиймэл ачаалал үүсгэнэ (зарим хүсэлт нь 404) |
+| `monitoring/load.sh` | `/health` руу хиймэл ачаалал үүсгэнэ (зарим хүсэлт нь 404) |
 
 Dashboard `myapp`-ийн 4 panel:
 1. Endpoint тус бүрийн секунд дэх хүсэлт
@@ -37,7 +37,7 @@ Dashboard 5 секунд тутам шинэчлэгдэх тул график �
 
 ## Тайлбар
 
-Endpoint label-д бодит URL биш route-ийн загварыг (`/jobs`) ашигласан. Санамсаргүй URL-аар скан хийхэд label-ийн тоо хязгааргүй өсөхөөс (cardinality explosion) сэргийлэхийн тулд олдоогүй зам бүгд `unmatched` гэсэн нэг label-д ордог.
+Endpoint label-д зөвхөн бүртгэлтэй route-ийн замыг (`/health`, `/api/match`, `/api/match/json`, `/api/chat`) ашигласан. Санамсаргүй URL-аар скан хийхэд label-ийн тоо хязгааргүй өсөхөөс (cardinality explosion) сэргийлэхийн тулд олдоогүй зам бүгд `unmatched` гэсэн нэг label-д ордог. Апп Flask-аас Node.js болж солигдсон ч metric-ийн нэрс хэвээр тул dashboard, alert rule өөрчлөгдөөгүй. Screenshot-ууд Flask хувилбараас авсан.
 
 ## Screenshot
 

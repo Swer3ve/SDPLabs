@@ -1,5 +1,7 @@
 # Лаб 12 — AI ашиглан код бичих, Review хийх
 
+> **Тэмдэглэл (2026-12-08):** `app/validation.py`, `app/test_validation.py` нь апп Node.js болж солигдох үед устсан. Код болон тестийг git түүхээс харна: `git show c6488d0:app/validation.py`, `git show c6488d0:app/test_validation.py`. Prompt, хариу, review тэмдэглэл `docs/lab12/` дотор хэвээр байгаа.
+
 AI хэрэгсэл: **Claude Code** (`claude -p`, CLI, 2026-12-07).
 Даалгавар: нэвтрэлтийн өгөгдлийн validation функц.
 Prompt болон AI-ийн хариуг засваргүйгээр `docs/lab12/` дотор хадгалсан. Ганц өөрчлөлт: vague хариуны төгсгөлд байсан, даалгаварт хамааралгүй plugin тохиргооны тухай нэг өгүүлбэрийг хассан.
@@ -33,6 +35,10 @@ Review болон засварыг мөн Claude Code-ийн тусламжта�
 - Код: `app/validation.py` (AI-ийн хувилбар + 1, 2-р засвар)
 - Тест: `app/test_validation.py`. Нийт 14 тест (parametrize-ээр задалсны дараах тоо), бүгд амжилттай. CI-ийн `app_tests` job-д автоматаар ажиллана.
 
+Тестийг дахин ажиллуулах (хуучин commit-ийг түр хавтаст гаргана):
+
 ```bash
-cd app && python -m pytest -v test_validation.py
+git worktree add /tmp/lab12 c6488d0
+cd /tmp/lab12/app && pip install pytest && python -m pytest -v test_validation.py
+git worktree remove /tmp/lab12
 ```
