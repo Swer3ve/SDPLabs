@@ -9,6 +9,12 @@ function errorHandler(err, req, res, next) {
     return res.status(400).json({ error: err.message });
   }
 
+  if (err.message?.includes("GROQ_API_KEY")) {
+    return res.status(503).json({
+      error: "GROQ_API_KEY тохируулагдаагүй. SDPLabs/.env файлд key бичээд `docker compose up -d` дахин ажиллуулна уу.",
+    });
+  }
+
   if (err.message?.includes("Groq алдаа: 429")) {
     return res.status(429).json({
       error: "AI-ийн минутын хязгаар хэтэрлээ. 1 минут хүлээгээд дахин оролдоно уу.",
