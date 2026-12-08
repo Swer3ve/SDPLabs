@@ -1682,6 +1682,7 @@ export default function App() {
       });
 
       const data = await res.json();
+      if (!res.ok || !data.report) throw new Error(data.error);
       const r = data.report;
 
       setReport((prev) => ({
@@ -1700,11 +1701,11 @@ export default function App() {
       });
 
       addMsg({ role: "ai", type: "result", report: r });
-    } catch {
+    } catch (err) {
       addMsg({
         role: "ai",
         type: "text",
-        text: "Дахин шинжилгээнд алдаа гарлаа.",
+        text: err.message || "Дахин шинжилгээнд алдаа гарлаа.",
       });
     }
 
