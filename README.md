@@ -34,6 +34,7 @@
 ### Хурдан эхлүүлэх
 
 ```bash
+cp .env.example .env               # GROQ_API_KEY-г бөглөнө
 docker compose up --build -d        # app :3000, Prometheus :9090, Grafana :3002
 docker compose exec app npm run seed   # ажлын байруудыг Mongo руу оруулах
 cd app && npm ci && npm test          # тестүүд
