@@ -4,6 +4,18 @@ services:
     image: myapp:1.0
     ports:
       - "3000:3000"
+    environment:
+      MONGO_URI: mongodb://mongo:27017/cv_ai
+      GROQ_API_KEY: ${GROQ_API_KEY:-}   # from SDPLabs/.env or shell; only the AI parts need it
+      GROQ_MODEL: ${GROQ_MODEL:-}
+    depends_on:
+      - mongo
+    restart: on-failure   # app exits if Mongo is not ready yet
+
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
 
   prometheus:
     image: prom/prometheus:v3.1.0
@@ -21,6 +33,9 @@ services:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
-      - "127.0.0.1:3001:3000"   # host 3000 is taken by the app
+      - "127.0.0.1:3002:3000"   # host 3000 = app, 3001 = cv-matcher-ui
     depends_on:
       - prometheus
+
+volumes:
+  mongo-data:

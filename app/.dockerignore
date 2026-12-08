@@ -1,4 +1,4 @@
-__pycache__/
-*.pyc
-.pytest_cache/
-test_*.py
+node_modules/
+uploads/
+.env
+*.test.js

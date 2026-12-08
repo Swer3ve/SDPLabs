@@ -23,7 +23,7 @@
 ## Демо дараалал
 
 Урьдчилан бэлдэх (танилцуулгаас 10 минутын өмнө):
-- `docker compose up -d`. Grafana http://localhost:3001 болон GitLab pipeline хуудсыг tab-д нээж бэлдэнэ.
+- `docker compose up -d`. Grafana http://localhost:3002 болон GitLab pipeline хуудсыг tab-д нээж бэлдэнэ.
 - `demo/broken` гэсэн branch-ийг бэлэн байлгана. Сүүлийн ногоон pipeline-ийн screenshot-ийг нөөцөд хадгална. Сүлжээ тасарвал түүнийг үзүүлнэ.
 
 Амьд хэсэг:
