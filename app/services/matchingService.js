@@ -192,7 +192,8 @@ function matchCVToJob(cv, job) {
 function matchCVToAllJobs(cv, jobs, topN = 5) {
   return jobs
     .map((job) => matchCVToJob(cv, job))
-    .filter((r) => r.score > 0)    .sort((a, b) => b.score - a.score)
+    .filter((r) => r.score > 0 && r.breakdown.technicalScore > 0)
+    .sort((a, b) => b.score - a.score)
     .slice(0, topN);
 }
 
