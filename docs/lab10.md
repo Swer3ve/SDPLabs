@@ -1,32 +1,44 @@
-# Лаб 10 — Автомат тест, CI
+# Лаборатори 10 — Автомат тест ба GitHub Actions
 
-> **Тэмдэглэл (2026-12-08):** Апп Flask-аас Node.js болж солигдсон тул тестүүдийг jest дээр дахин бичсэн. Хуучин pytest тестүүдийг харах: `git show c6488d0:app/test_app.py`.
+CV-д тохирох ажлын байруудыг шүүж, эрэмбэлдэг `matchCVToAllJobs()` функц болон `POST /api/match/json` endpoint-ийг Jest-ээр шалгасан. Тестүүдийг Lab 7-ийн GitHub Actions workflow-д `app_tests` job болгон нэмсэн.
 
-Тестлэсэн функц: `app/services/matchingService.js` → `matchCVToAllJobs()` болон `POST /api/match/json` endpoint.
-Тестийн файл: `app/matchingService.test.js` (jest, AAA бүтэцтэй).
+[Тестийн файл](https://github.com/Swer3ve/SDPLabs/blob/lab10-ci/app/matchingService.test.js) · [CI workflow](https://github.com/Swer3ve/SDPLabs/blob/lab10-ci/.github/workflows/ci.yml)
 
-| # | Төрөл | Тест |
-| --- | --- | --- |
-| 1 | Хэвийн | `ranks the job with matching skills first and drops jobs with no technical match` |
-| 2 | Хэвийн | `lists the job skills the CV is missing` |
-| 3 | Хилийн | `returns no more than topN results` |
-| 4 | Хилийн | `CV with no skills matches nothing` |
-| 5 | Mock | `POST /api/match/json reads jobs from DB and passes top matches to the AI step`: `jest.mock`-оор MongoDB-ийн `Job` model болон Groq-ийн `generateRecommendation`-ийг орлуулна. Ингэснээр тест өгөгдлийн сан, API key-гүйгээр зөвхөн endpoint-ийн логикийг шалгана |
+## Тестийн тохиолдлууд
+
+| Төрөл | Шалгасан үр дүн |
+| --- | --- |
+| Хэвийн | `Web Dev` нь `Frontend Dev`-ээс түрүүлж, техникийн ур чадвар таараагүй `Accountant` жагсаалтаас хасагдана. |
+| Хэвийн | `missingTechnical` дотор CV-д байхгүй `typescript` ур чадвар гарна. |
+| Хилийн | Таван тохирох ажлаас `topN = 3` үед гурав нь буцна. |
+| Хилийн | CV-ийн техникийн ур чадварын жагсаалт хоосон үед үр дүн хоосон байна. |
+| Mock | `POST /api/match/json` нь ажлын байрыг `Job.find()`-аар авч, хамгийн сайн тохирсон ажлыг зөвлөмжийн функцэд дамжуулна. MongoDB болон Groq-ийн дуудлагыг mock хийсэн. |
+
+Эхний тестэд **Arrange** хэсэгт CV болон гурван ажлын байр бэлдэж, **Act** хэсэгт `matchCVToAllJobs()`-ийг дуудаж, **Assert** хэсэгт үлдсэн хоёр ажлын нэр болон дарааллыг шалгасан.
 
 ## Локал ажиллуулах
 
+`SDPLabs` репогийн үндсэн хавтаснаас ажиллуулна.
+
 ```bash
-cd app
-npm ci
-npm test
+npm --prefix app ci
+npm --prefix app test -- --runInBand
 ```
 
-## CI
+## GitHub Actions-ийн үр дүн
 
-`.gitlab-ci.yml`-ийн `app_tests` job нь `node:22-slim` image дээр `npm ci && npm test` ажиллуулна. Лаб 7-ийн `python_tests` job хэвээрээ ажиллана.
-Push хийгээд GitLab → Build → Pipelines дээр ногоон pipeline-ийн screenshot аваарай.
+Workflow нь `push` болон `pull_request` trigger-тэй. `app_tests` нь Ubuntu runner дээр Node.js 22 ашиглан Jest тестүүдийг ажиллуулна. Lab 7-ийн `python_tests` мөн энэ workflow-д ажиллана.
 
-## Санаатайгаар унагаах (алхам 8)
+| Run | Төлөв | Үр дүн |
+| --- | --- | --- |
+| [#7 — Эхний шалгалт](https://github.com/Swer3ve/SDPLabs/actions/runs/48601679846/job/149349747444) | Амжилттай | `5 passed` |
+| [#8 — Зориуд алдаа оруулсан](https://github.com/Swer3ve/SDPLabs/actions/runs/48603361376/job/149355459384) | Амжилтгүй | `2 failed, 3 passed` |
+| [#9 — Шүүлтүүрийг сэргээсэн](https://github.com/Swer3ve/SDPLabs/actions/runs/48604625016/job/149359998082) | Амжилттай | `5 passed` |
 
-`app/services/matchingService.js`-ийн `matchCVToAllJobs` доторх `&& r.breakdown.technicalScore > 0` нөхцлийг устгаад push хий.
-1, 4-р тест унаж, MR улаан болно. Учир нь техникийн ур чадвар огт таараагүй ажил ч жагсаалтад орж ирнэ. Дараа нь буцааж засна.
+## Зориуд оруулсан алдаа
+
+`matchCVToAllJobs()`-ийн шүүлтүүрээс `r.breakdown.technicalScore > 0` нөхцөлийг түр авсан. Ингэхэд техникийн ур чадвар таараагүй ажил нийт оноогоороо үр дүнд орж, тохироогүй ажлыг хасах тест болон хоосон CV-ийн тест унасан. Нөхцөлийг сэргээсний дараа таван тест дахин тэнцсэн.
+
+![Амжилттай CI — 5 тест тэнцсэн](lab10/ci-success.png)
+
+![Амжилтгүй CI — 2 тест унасан](lab10/ci-failure.png)

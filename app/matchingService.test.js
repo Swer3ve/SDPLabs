@@ -13,14 +13,24 @@ const matchRoutes = require("./routes/matchRoutes");
 const job = (id, title, technicalSkills) => ({ _id: id, title, technicalSkills, softSkills: [] });
 
 // 1. Normal
-test("ranks the job with matching skills first and drops jobs with no technical match", () => {
+test("ranks the best match first and excludes jobs with no technical match", () => {
   // Arrange
-  const cv = { technicalSkills: ["react", "node.js"], softSkills: [], experienceYears: 2 };
-  const jobs = [job("1", "Accountant", ["excel", "1c"]), job("2", "Web Dev", ["reactjs", "node.js"])];
+  const cv = {
+    technicalSkills: ["react", "node.js"],
+    softSkills: [],
+    experienceYears: 2,
+  };
+  const jobs = [
+    job("1", "Accountant", ["excel", "1c"]),
+    job("2", "Frontend Dev", ["react", "typescript"]),
+    job("3", "Web Dev", ["reactjs", "node.js"]),
+  ];
+
   // Act
   const result = matchCVToAllJobs(cv, jobs, 5);
+
   // Assert
-  expect(result.map((j) => j.title)).toEqual(["Web Dev"]);
+  expect(result.map((job) => job.title)).toEqual(["Web Dev", "Frontend Dev"]);
 });
 
 // 2. Normal
